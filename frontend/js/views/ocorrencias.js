@@ -13,6 +13,16 @@ const OCCURRENCE_TYPES = [
   'iluminação acesa durante o dia',
 ];
 
+/**
+ * A API devolve o erro "telefone ou CPF" no campo `contact`, que não existe no
+ * formulário: a mensagem passa a ser exibida junto ao campo Telefone.
+ */
+function withContactError(error) {
+  const { contact, ...fields } = error.fields ?? {};
+  if (!contact) return error;
+  return { message: error.message, fields: { ...fields, citizenPhone: fields.citizenPhone ?? contact } };
+}
+
 export async function registrarOcorrenciaView(container) {
   const feedback = h('div', { 'aria-live': 'assertive' });
   const result = h('div', { 'aria-live': 'polite' });
@@ -85,9 +95,14 @@ export async function registrarOcorrenciaView(container) {
           h('a', { href: `#/ocorrencia/consulta?protocolo=${encodeURIComponent(occurrence.protocol)}` }, 'Consultar este protocolo')
         )
       );
+      // Limpa o formulário para que um novo envio não duplique a mesma ocorrência.
+      form.reset();
       result.scrollIntoView({ behavior: 'smooth' });
     } catch (error) {
-      showApiError(form, feedback, error);
+      showApiError(form, feedback, withContactError(error));
+      if (error.fields?.contact) {
+        form.elements.citizenCpfSimulated.setAttribute('aria-invalid', 'true');
+      }
     }
   });
 
