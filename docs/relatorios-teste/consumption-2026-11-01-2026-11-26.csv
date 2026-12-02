@@ -1,0 +1,4 @@
+groupBy,groupValue,groupLabel,period,readingCount,measuredConsumptionKwh,expectedConsumptionKwh
+equipmentType,poste,poste,2026-11,91,7360,8320
+equipmentType,predio_municipal,predio_municipal,2026-11,39,18975,21450
+equipmentType,TOTAL,TOTAL,,130,26335,29770
