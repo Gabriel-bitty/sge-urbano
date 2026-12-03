@@ -199,26 +199,99 @@ h1:focus {
   margin-bottom: 1rem;
 }
 
+/* Telas públicas: foto de Salvador ocupando a área abaixo do cabeçalho. */
+body:has(.photo-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.content:has(.photo-page) {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.photo-page {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 1.5rem;
+  /* A camada escura garante o contraste do texto sobre a foto. */
+  background:
+    linear-gradient(rgb(8 20 38 / 0.62), rgb(8 20 38 / 0.62)),
+    #14233a var(--photo) center / cover no-repeat;
+}
+
+.photo-home { --photo: url("/img/elevador-lacerda.jpg"); }
+.photo-registrar { --photo: url("/img/pelourinho.jpg"); }
+.photo-consultar { --photo: url("/img/farol-da-barra.jpg"); }
+.photo-login { --photo: url("/img/farol-de-itapua.jpg"); }
+
+.photo-page .page-header {
+  text-align: center;
+  color: #fff;
+}
+
+.photo-page .page-subtitle {
+  max-width: 40rem;
+  margin-inline: auto;
+  color: #fff;
+}
+
+/* Formulário, mensagens e resultado na mesma coluna central. */
+.photo-page > :not(.page-header) {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.photo-registrar > :not(.page-header) {
+  max-width: 48rem;
+}
+
 .hero {
-  padding: 2.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+}
+
+.photo-page.hero > * {
+  max-width: 44rem;
 }
 
 .hero h1 {
-  font-size: 2.25rem;
-  color: var(--color-primary-strong);
+  margin-block: 0 0.75rem;
+  font-size: 3rem;
+  line-height: 1.15;
 }
 
 .hero-lead {
-  font-size: 1.1rem;
-  max-width: 40rem;
-  color: var(--color-muted);
+  margin-block: 0;
+  font-size: 1.2rem;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
+}
+
+.hero .button-secondary,
+.hero .button-ghost {
+  border-color: #fff;
+  color: #fff;
+}
+
+.hero .button-secondary:hover,
+.hero .button-ghost:hover {
+  background: #fff;
+  color: var(--color-primary-strong);
 }
 
 .empty-state {
@@ -293,6 +366,7 @@ h1:focus {
 
 .field {
   display: grid;
+  align-content: start;
   gap: 0.3rem;
 }
 
@@ -761,6 +835,6 @@ h1:focus {
   }
 
   .hero h1 {
-    font-size: 1.8rem;
+    font-size: 2.1rem;
   }
 }

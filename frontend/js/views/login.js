@@ -52,9 +52,9 @@ export function loginView(container, { query }) {
     }
   });
 
-  container.append(
+  container.append(h('div', { class: 'photo-page photo-login' },
     pageHeader('Entrar', 'Acesso restrito a Gestores e Técnicos. O Cidadão não precisa de login.'),
     feedback,
     form
-  );
+  ));
 }
