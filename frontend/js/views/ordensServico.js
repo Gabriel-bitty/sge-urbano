@@ -14,7 +14,13 @@ export const ORIGIN_LABELS = {
   manual: 'Manual',
 };
 
-const STATUS_FILTER = ['Aberta', 'Atribuída', 'Em atendimento', 'Concluída'];
+const STATUS_FILTER = ['Aberta', 'Atribuída', 'Em atendimento', 'Concluída', 'Cancelada'];
+
+/** Descrição do equipamento; sem os dados dele (perfil Técnico), mostra o número. */
+export function equipmentLabel(equipments, id) {
+  const equipment = equipments.find((e) => e.id === id);
+  return equipment ? `${equipmentTypeLabel(equipment.type)} — ${equipment.location}` : `Equipamento #${id}`;
+}
 
 export async function ordensServicoView(container) {
   const user = getUser();
@@ -95,7 +101,7 @@ export async function ordensServicoView(container) {
       if (origin.value === 'alerta') {
         originFields.replaceChildren(select('alertId', alerts.map((a) => ({
           value: a.id,
-          label: `${a.severity} · ${anomalyLabel(a.anomalyType)} · Equipamento #${a.equipmentId}`,
+          label: `${a.severity} · ${anomalyLabel(a.anomalyType)} · ${equipmentLabel(equipments, a.equipmentId)}`,
         })), { label: 'Alerta ativo', text: alerts.length ? 'Selecione…' : 'Nenhum alerta ativo' }));
       } else if (origin.value === 'cidadao') {
         originFields.replaceChildren(select('occurrenceId', occurrences.map((o) => ({
@@ -110,8 +116,8 @@ export async function ordensServicoView(container) {
           const equipmentSelect = equipmentField.querySelector('select');
           equipmentSelect.replaceChildren(
             h('option', { value: '' }, 'Nenhum'),
-            equipments.filter((e) => String(e.regionId) === event.target.value)
-              .map((e) => h('option', { value: e.id }, `${equipmentTypeLabel(e.type)} — ${e.location}`))
+            ...equipments.filter((e) => String(e.regionId) === event.target.value)
+              .map((e) => h('option', { value: e.id }, equipmentLabel(equipments, e.id)))
           );
         });
         originFields.replaceChildren(
