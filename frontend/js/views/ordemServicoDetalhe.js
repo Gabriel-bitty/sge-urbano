@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { h, formatDateTime } from '../dom.js';
 import { getUser } from '../session.js';
 import { confirmDialog, pageHeader, showApiError, statusBadge, toast, withBusy } from '../ui.js';
-import { ORIGIN_LABELS } from './ordensServico.js';
+import { equipmentLabel, ORIGIN_LABELS } from './ordensServico.js';
 
 function info(label, value) {
   return [h('dt', {}, label), h('dd', {}, value ?? '—')];
@@ -12,7 +12,12 @@ function info(label, value) {
 export async function ordemServicoDetalheView(container, { params }) {
   const user = getUser();
   const isManager = user.role === 'Gestor';
-  const technicians = isManager ? await api.get('/users') : [];
+  // A lista completa de equipamentos é exclusiva do Gestor; os nomes das regiões são públicos.
+  const [technicians, regions, equipments] = await Promise.all([
+    isManager ? api.get('/users') : [],
+    api.get('/regions/public'),
+    isManager ? api.get('/equipments') : [],
+  ]);
 
   async function render() {
     const os = await api.get(`/work-orders/${params.id}`);
@@ -29,13 +34,13 @@ export async function ordemServicoDetalheView(container, { params }) {
         h('dl', { class: 'details' },
           info('Local', os.location),
           info('Descrição', os.description),
-          info('Região', `Região #${os.regionId}`),
-          info('Equipamento', os.equipmentId ? `Equipamento #${os.equipmentId}` : null),
+          info('Região', regions.find((r) => r.id === os.regionId)?.name ?? `Região #${os.regionId}`),
+          info('Equipamento', os.equipmentId ? equipmentLabel(equipments, os.equipmentId) : null),
           info('Responsável', technician),
           os.alertId ? info('Alerta vinculado', `Alerta #${os.alertId}`) : null,
           os.solutionDescription ? info('Solução aplicada', os.solutionDescription) : null,
           os.cancellationReason ? info('Motivo do cancelamento', os.cancellationReason) : null,
-          info('Criada em', os.createdAt),
+          info('Criada em', formatDateTime(os.createdAt)),
           info('Atualizada em', formatDateTime(os.updatedAt))
         )
       ),
