@@ -1,6 +1,8 @@
 // Lista de alertas com filtros (RF07, RF08, CT07, CT08)
 import { api } from '../api.js';
-import { h, anomalyLabel, equipmentTypeLabel, formatDateTime, formatKwh } from '../dom.js';
+import {
+  h, anomalyLabel, equipmentLabel, equipmentTypeLabel, formatDateTime, formatKwh, formatNumber,
+} from '../dom.js';
 import { alertBox, dataTable, field, pageHeader, statusBadge } from '../ui.js';
 
 function options(list, placeholder) {
@@ -21,7 +23,7 @@ export async function alertasView(container) {
   const status = h('select', { dataset: { cy: 'filtro-situacao' } }, options(
     ['Ativo', 'Suspenso', 'Resolvido'].map((v) => ({ value: v, label: v })), 'Todas'));
 
-  const regions = await api.get('/regions');
+  const [regions, equipments] = await Promise.all([api.get('/regions'), api.get('/equipments')]);
   region.append(...options(regions.map((r) => ({ value: r.id, label: r.name })), 'Todas'));
 
   for (const select of [severity, region, type, status]) {
@@ -57,9 +59,9 @@ export async function alertasView(container) {
           columns: [
             { label: 'Severidade', render: (a) => statusBadge(a.severity) },
             { label: 'Tipo de anomalia', render: (a) => anomalyLabel(a.anomalyType) },
-            { label: 'Equipamento', render: (a) => `Equipamento #${a.equipmentId}` },
+            { label: 'Equipamento', render: (a) => equipmentLabel(equipments, a.equipmentId) },
             { label: 'Medido / esperado', render: (a) => `${formatKwh(a.measuredConsumptionKwh)} / ${formatKwh(a.expectedConsumptionKwh)}` },
-            { label: 'Desvio', render: (a) => `${a.deviationPercent}%` },
+            { label: 'Desvio', render: (a) => `${formatNumber(a.deviationPercent)}%` },
             { label: 'Ocorrências', render: (a) => a.occurrenceCount },
             { label: 'Situação', render: (a) => statusBadge(a.status) },
             { label: 'Atualizado em', render: (a) => formatDateTime(a.updatedAt) },

@@ -84,6 +84,12 @@ export function equipmentTypeLabel(type) {
   return EQUIPMENT_TYPE_LABELS[type] ?? type;
 }
 
+/** Tipo e local do equipamento a partir da lista carregada; se não achar, mostra o número. */
+export function equipmentLabel(equipments, id) {
+  const equipment = equipments.find((item) => item.id === id);
+  return equipment ? `${equipmentTypeLabel(equipment.type)} — ${equipment.location}` : `Equipamento #${id}`;
+}
+
 const ANOMALY_LABELS = {
   falha_total: 'Falha total',
   consumo_acima: 'Consumo acima',
