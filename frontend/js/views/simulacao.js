@@ -1,7 +1,7 @@
 // Geração de leituras simuladas em lote (RF05, CT04, CT24)
 import { api } from '../api.js';
 import { h, anomalyLabel, formatDateTime, formatKwh } from '../dom.js';
-import { alertBox, dataTable, field, pageHeader, statusBadge } from '../ui.js';
+import { alertBox, dataTable, field, pageHeader, statusBadge, withBusy } from '../ui.js';
 
 const SCENARIOS = [
   { value: 'normal', label: 'Normal (consumo esperado)' },
@@ -23,13 +23,20 @@ export function simulacaoView(container) {
     button
   );
 
+  // Evita gerar dois lotes com clique duplo ou Enter repetido enquanto o primeiro é processado.
+  let generating = false;
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (generating) return;
+    generating = true;
     try {
-      const batch = await api.post('/simulations', { scenario: scenario.value });
+      const batch = await withBusy(button, () => api.post('/simulations', { scenario: scenario.value }));
       showResult(batch);
     } catch (error) {
       resultArea.replaceChildren(alertBox(error.message, 'error'));
+    } finally {
+      generating = false;
     }
   });
 
