@@ -134,6 +134,7 @@ export async function mapaView(container) {
   const equipmentLayer = L.layerGroup();
   const markerLayer = L.layerGroup();
 
+  // Tooltips recebem nó de texto: o Leaflet interpreta string como HTML (RNF19).
   for (const region of regions.filter(hasCoordinates)) {
     const point = [region.latitude, region.longitude];
     points.push(point);
@@ -143,7 +144,7 @@ export async function mapaView(container) {
       weight: 2,
       dashArray: '6 6',
       fillOpacity: 0.06,
-    }).bindTooltip(region.name).bindPopup(regionPopup(region)).addTo(regionLayer);
+    }).bindTooltip(document.createTextNode(region.name)).bindPopup(regionPopup(region)).addTo(regionLayer);
   }
 
   for (const equipment of equipments.filter(hasCoordinates)) {
@@ -155,7 +156,7 @@ export async function mapaView(container) {
       weight: 1.5,
       fillColor: EQUIPMENT_COLORS[equipment.type] ?? '#475569',
       fillOpacity: equipment.status === 'Ativo' ? 0.95 : 0.4,
-    }).bindTooltip(`${equipmentTypeLabel(equipment.type)}: ${equipment.location}`)
+    }).bindTooltip(document.createTextNode(`${equipmentTypeLabel(equipment.type)}: ${equipment.location}`))
       .bindPopup(equipmentPopup(equipment))
       .addTo(equipmentLayer);
   }
