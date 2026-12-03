@@ -1,6 +1,6 @@
 // Dashboard do Gestor (RF14, RNF11, CT15)
 import { api } from '../api.js';
-import { h, anomalyLabel, equipmentTypeLabel, formatDate, formatDateTime, formatNumber } from '../dom.js';
+import { h, anomalyLabel, equipmentTypeLabel, formatDate, formatDateTime, formatKwh, formatNumber } from '../dom.js';
 import { columns, horizontalBars } from '../charts.js';
 import { alertBox, dataTable, emptyState, field, pageHeader, statusBadge } from '../ui.js';
 
@@ -65,7 +65,7 @@ export async function dashboardView(container) {
       periodText,
       h('div', { class: 'stat-grid' },
         card('Equipamentos ativos', formatNumber(cards.activeEquipments), null, 'card-equipamentos'),
-        card('Consumo total', formatNumber(cards.totalConsumptionKwh), null, 'card-consumo'),
+        card('Consumo total', formatKwh(cards.totalConsumptionKwh), null, 'card-consumo'),
         card('Alertas ativos', formatNumber(cards.activeAlerts),
           `Alta: ${cards.alertsBySeverity.Alta} · Média: ${cards.alertsBySeverity['Média']} · Baixa: ${cards.alertsBySeverity.Baixa}`, 'card-alertas'),
         card('OS pendentes', formatNumber(cards.pendingWorkOrders),

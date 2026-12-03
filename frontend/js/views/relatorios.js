@@ -5,6 +5,7 @@ import {
   clearFieldErrors, dataTable, field, pageHeader, showApiError, withBusy,
 } from '../ui.js';
 
+// Em UTC, como o backend agrupa as leituras por dia.
 function today() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -46,10 +47,6 @@ export function relatoriosView(container) {
     };
   }
 
-  exportLink.addEventListener('click', () => {
-    exportLink.href = `/api/reports.csv?${new URLSearchParams(currentQuery())}`;
-  });
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     feedback.replaceChildren();
@@ -58,6 +55,8 @@ export function relatoriosView(container) {
 
     try {
       const report = await withBusy(submit, () => api.get('/reports', query));
+      // O CSV usa os filtros do relatório exibido, não os valores atuais do formulário.
+      exportLink.href = `/api/reports.csv?${new URLSearchParams(query)}`;
       const groupLabel = (row) => (report.groupBy === 'equipmentType' ? equipmentTypeLabel(row.groupLabel) : row.groupLabel);
 
       result.replaceChildren(
