@@ -156,13 +156,16 @@ export function confirmDialog({
     counter = h('small', { class: 'field-hint', 'aria-live': 'polite' });
     const updateCounter = () => {
       const length = reasonInput.value.trim().length;
-      counter.textContent = `${length} de no mínimo ${reason.minLength} caracteres.`;
+      counter.textContent = reason.minLength > 1
+        ? `${length} de no mínimo ${reason.minLength} caracteres.`
+        : 'Preenchimento obrigatório.';
     };
     reasonInput.addEventListener('input', updateCounter);
     updateCounter();
   }
 
-  const form = h('form', { method: 'dialog', class: 'form' },
+  // novalidate: a mensagem de erro é a do sistema, não o balão do navegador.
+  const form = h('form', { method: 'dialog', class: 'form', novalidate: true },
     h('h2', {}, title),
     message ? h('p', {}, message) : null,
     feedback,
@@ -183,7 +186,9 @@ export function confirmDialog({
     const reasonText = reasonInput ? reasonInput.value.trim() : undefined;
     if (reason && reasonText.length < reason.minLength) {
       showFieldErrors(form, {
-        reason: `Informe um motivo com pelo menos ${reason.minLength} caracteres.`,
+        reason: reason.minLength > 1
+          ? `Informe um motivo com pelo menos ${reason.minLength} caracteres.`
+          : 'Preencha este campo.',
       });
       return;
     }
