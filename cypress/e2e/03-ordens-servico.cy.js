@@ -43,11 +43,13 @@ describe('Ciclo de vida das Ordens de Serviço (CT09–CT12)', () => {
           expect(os2.body.origin).to.eq('cidadao');
         });
 
-        // 3. Abertura manual com local informado pela interface (O3)
+        // 3. Abertura manual com local e equipamento da região selecionada pela interface (O3, PR #28)
         cy.visit('/#/os');
         cy.get('[data-cy="nova-os"]').click();
         cy.get('[data-cy="origem-os"]').select('manual');
         cy.get('[data-cy="form-os"] select[name="regionId"]').select('1');
+        cy.get('[data-cy="form-os"] select[name="equipmentId"] option').should('have.length', 11);
+        cy.get('[data-cy="form-os"] select[name="equipmentId"]').select('1');
         cy.get('[data-cy="form-os"] input[name="location"]').type('Praça da Sé, lado norte');
         cy.get('[data-cy="form-os"] textarea[name="description"]').type('Inspeção manual preventiva');
         cy.get('[data-cy="salvar"]').click();
@@ -229,12 +231,18 @@ describe('Ciclo de vida das Ordens de Serviço (CT09–CT12)', () => {
           failOnStatusCode: false,
         }).its('status').should('eq', 400);
 
-        // 2. Cancela OS Aberta com justificativa pela interface (CA18.1)
+        // 2. Cancela OS Aberta pela interface: valida erro de campo vazio no diálogo (PR #29), confirma justificativa (CA18.1) e filtra Cancelada (PR #28)
         cy.visit(`/#/os/${os1Id}`);
         cy.get('[data-cy="cancelar-os"]').click();
+        cy.get('[data-cy="dialogo"] [data-cy="confirmar"]').click();
+        cy.get('[data-cy="erro-reason"]').should('be.visible').and('not.be.empty');
         cy.get('[data-cy="motivo-input"]').type('Abertura em duplicidade');
         cy.get('[data-cy="confirmar"]').click();
         cy.get('[data-cy="status"]').should('have.text', 'Cancelada');
+
+        cy.visit('/#/os');
+        cy.get('[data-cy="filtro-status-os"]').select('Cancelada');
+        cy.get('[data-cy="tabela-os"] tbody tr').should('have.length', 1).and('contain', 'Cancelada');
 
         // Alerta vinculado permanece Ativo e permite abrir nova OS (RN25)
         cy.request('/api/alerts?status=Ativo').then((aRes) => {

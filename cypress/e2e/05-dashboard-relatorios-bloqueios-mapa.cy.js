@@ -35,7 +35,7 @@ describe('Dashboard, relatórios, bloqueios e mapa (CT15, CT16, CT18–CT21)', (
       cy.get('[data-cy="card-equipamentos"]').should('contain', '20');
       cy.get('[data-cy="card-alertas"]').should('contain', '20').and('contain', 'Alta: 20');
       cy.get('[data-cy="card-os"]').should('contain', '1');
-      cy.get('[data-cy="card-consumo"]').should('contain', '6.270');
+      cy.get('[data-cy="card-consumo"]').should('contain', '6.270 kWh');
       cy.get('[data-cy="tabela-alertas-recentes"] tbody tr').should('have.length', 10);
       cy.get('[data-cy="tabela-os-pendentes"] tbody tr').should('have.length', 1);
       cy.get('[data-cy="tempo-carga"]').invoke('text').then((text) => {
@@ -51,7 +51,7 @@ describe('Dashboard, relatórios, bloqueios e mapa (CT15, CT16, CT18–CT21)', (
     cy.get('[data-cy="aplicar-filtros"]').click();
     cy.get('[data-cy="card-equipamentos"]').should('contain', '10');
     cy.get('[data-cy="card-alertas"]').should('contain', '10');
-    cy.get('[data-cy="card-consumo"]').should('contain', '2.835');
+    cy.get('[data-cy="card-consumo"]').should('contain', '2.835 kWh');
   });
 
   it('CT16: emite relatório por região/tipo, granularidade diária/mensal, valida equivalência CSV e recusa período invertido', () => {
@@ -72,12 +72,18 @@ describe('Dashboard, relatórios, bloqueios e mapa (CT15, CT16, CT18–CT21)', (
     cy.get('[data-cy="tabela-relatorio"] tbody tr').should('have.length', 2);
     cy.get('[data-cy="totais"]').should('contain', '20').and('contain', '6.270 kWh');
 
-    // 2. Confere equivalência semântica tela x CSV (CA16.3)
-    cy.request(`/api/reports.csv?from=${firstDay}&to=${today}&groupBy=region&granularity=day`).then((csvRes) => {
-      expect(csvRes.status).to.eq(200);
-      expect(csvRes.headers['content-type']).to.include('text/csv');
-      expect(csvRes.body).to.include('region,TOTAL,TOTAL,,20,6270,4180');
-    });
+    // 2. Confere equivalência semântica tela x CSV usando o próprio link de exportação da UI (CA16.3, PR #27)
+    cy.get('[data-cy="exportar-csv"]')
+      .should('have.attr', 'href')
+      .and('include', 'groupBy=region')
+      .and('include', 'granularity=day')
+      .then((href) => {
+        cy.request(href).then((csvRes) => {
+          expect(csvRes.status).to.eq(200);
+          expect(csvRes.headers['content-type']).to.include('text/csv');
+          expect(csvRes.body).to.include('region,TOTAL,TOTAL,,20,6270,4180');
+        });
+      });
 
     // 3. Relatório agrupado por tipo de equipamento com granularidade mensal
     cy.get('[data-cy="agrupar"]').select('equipmentType');

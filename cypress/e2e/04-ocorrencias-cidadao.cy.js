@@ -3,6 +3,27 @@
  * CT14 — Consulta de ocorrência por protocolo e privacidade da resposta (RF13, RN22, RN26, RNF07)
  */
 
+/**
+ * Preenche todos os campos do formulário público. Cada envio preenche o
+ * formulário por completo, pois ele é limpo após o registro (PR #25).
+ * Campos com valor `undefined` são deixados em branco.
+ */
+function fillOccurrenceForm(data) {
+  const form = (selector) => cy.get(`[data-cy="form-ocorrencia"] ${selector}`);
+  const typeIfDefined = (selector, value) => {
+    form(selector).clear();
+    if (value !== undefined) form(selector).type(value);
+  };
+
+  typeIfDefined('input[name="citizenName"]', data.name);
+  typeIfDefined('input[name="citizenEmail"]', data.email);
+  typeIfDefined('input[name="citizenPhone"]', data.phone);
+  form('select[name="type"]').select(data.type);
+  form('select[name="regionId"]').select(data.regionId);
+  typeIfDefined('input[name="addressReference"]', data.address);
+  typeIfDefined('textarea[name="description"]', data.description);
+}
+
 describe('Ocorrências públicas do Cidadão e privacidade (CT13, CT14)', () => {
   beforeEach(() => {
     cy.resetDatabase();
@@ -18,13 +39,15 @@ describe('Ocorrências públicas do Cidadão e privacidade (CT13, CT14)', () => 
     });
 
     // Preenchimento do formulário (não contabilizado como interação de navegação conforme CT13 / D-INS-04)
-    cy.get('[data-cy="form-ocorrencia"] input[name="citizenName"]').type('Cidadão Teste 1');
-    cy.get('[data-cy="form-ocorrencia"] input[name="citizenEmail"]').type('cidadao1@teste.local');
-    cy.get('[data-cy="form-ocorrencia"] input[name="citizenPhone"]').type('71999991111');
-    cy.get('[data-cy="form-ocorrencia"] select[name="type"]').select('poste apagado');
-    cy.get('[data-cy="form-ocorrencia"] select[name="regionId"]').select('1');
-    cy.get('[data-cy="form-ocorrencia"] input[name="addressReference"]').type('Praça Municipal, nº 10');
-    cy.get('[data-cy="form-ocorrencia"] textarea[name="description"]').type('Poste apagado há dois dias');
+    fillOccurrenceForm({
+      name: 'Cidadão Teste 1',
+      email: 'cidadao1@teste.local',
+      phone: '71999991111',
+      type: 'poste apagado',
+      regionId: '1',
+      address: 'Praça Municipal, nº 10',
+      description: 'Poste apagado há dois dias',
+    });
 
     // Enviar formulário (interação 2)
     cy.get('[data-cy="enviar-ocorrencia"]').click().then(() => {
@@ -36,9 +59,15 @@ describe('Ocorrências públicas do Cidadão e privacidade (CT13, CT14)', () => 
       expect(protocolo1).to.match(/^PROTOCOLO-\d{8}-[0-9A-HJKMNP-TV-Z]{4}$/);
 
       // 2. Segunda ocorrência distinta gera protocolo diferente (CA12.3)
-      cy.get('[data-cy="form-ocorrencia"] input[name="citizenName"]').clear().type('Cidadão Teste 2');
-      cy.get('[data-cy="form-ocorrencia"] select[name="type"]').select('falta de energia');
-      cy.get('[data-cy="form-ocorrencia"] textarea[name="description"]').clear().type('Falta de energia na rua');
+      fillOccurrenceForm({
+        name: 'Cidadão Teste 2',
+        email: 'cidadao2@teste.local',
+        phone: '71999992222',
+        type: 'falta de energia',
+        regionId: '1',
+        address: 'Rua Chile, nº 20',
+        description: 'Falta de energia na rua',
+      });
       cy.get('[data-cy="enviar-ocorrencia"]').click();
 
       cy.get('[data-cy="protocolo"]').invoke('text').should((protocolo2) => {
@@ -48,9 +77,18 @@ describe('Ocorrências públicas do Cidadão e privacidade (CT13, CT14)', () => 
     });
 
     // 3. Tentativa omitindo descrição -> recusada indicando campo e motivo (CA12.2, RNF09)
-    cy.get('[data-cy="form-ocorrencia"] textarea[name="description"]').clear();
+    fillOccurrenceForm({
+      name: 'Cidadão Teste 3',
+      email: 'cidadao3@teste.local',
+      phone: '71999993333',
+      type: 'poste apagado',
+      regionId: '2',
+      address: 'Avenida Oceânica, nº 30',
+      description: undefined,
+    });
     cy.get('[data-cy="enviar-ocorrencia"]').click();
     cy.get('[data-cy="erro-description"]').should('be.visible').and('not.be.empty');
+    cy.get('[data-cy="erro-citizenName"]').should('be.empty');
   });
 
   it('CT14: consulta protocolo válido exibindo apenas status e tipo (sem dados pessoais) e trata protocolo inexistente', () => {

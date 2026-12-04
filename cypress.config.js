@@ -6,6 +6,7 @@ const {
 } = require('./backend/src/rules/anomalia');
 
 module.exports = defineConfig({
+  allowCypressEnv: false,
   e2e: {
     baseUrl: 'http://localhost:3000',
     specPattern: 'cypress/e2e/**/*.cy.js',

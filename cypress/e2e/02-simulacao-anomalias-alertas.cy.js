@@ -27,11 +27,12 @@ describe('Simulação, regras de anomalia, alertas e transparência (CT04–CT08
     // Deixa 1 equipamento Inativo (19 Ativos e 1 Inativo, conforme pré-condição do CT04)
     cy.request('PATCH', '/api/equipments/20', { status: 'Inativo' }).its('status').should('eq', 200);
 
-    // 1. Cenário normal pela interface
+    // 1. Cenário normal pela interface (com dblclick para garantir lote único — PR #24 e rótulo legível — PR #30)
     cy.visit('/#/simulacao');
     cy.get('[data-cy="cenario"]').select('normal');
-    cy.get('[data-cy="gerar-leituras"]').click();
+    cy.get('[data-cy="gerar-leituras"]').dblclick();
     cy.get('[data-cy="tabela-leituras"] tbody tr').should('have.length', 19);
+    cy.get('[data-cy="tabela-leituras"]').should('contain', 'Poste —');
 
     cy.request('/api/readings').then((res) => {
       expect(res.body.count).to.eq(19);
@@ -161,9 +162,15 @@ describe('Simulação, regras de anomalia, alertas e transparência (CT04–CT08
   it('CT24: exibe aviso permanente de dados simulados em todas as telas e grava origem SIMULADO nas leituras', () => {
     cy.loginAs('gestor');
 
-    const routes = ['/#/dashboard', '/#/simulacao', '/#/relatorios', '/#/alertas'];
-    routes.forEach((route) => {
+    const screens = [
+      ['/#/dashboard', 'Dashboard'],
+      ['/#/simulacao', 'Simulação de consumo'],
+      ['/#/relatorios', 'Relatórios de consumo'],
+      ['/#/alertas', 'Alertas'],
+    ];
+    screens.forEach(([route, heading]) => {
       cy.visit(route);
+      cy.contains('#conteudo h1', heading).should('be.visible');
       cy.get('[data-cy="aviso-simulado"]')
         .should('be.visible')
         .and('contain', 'Os dados de consumo apresentados pelo sistema são simulados.');
@@ -171,6 +178,7 @@ describe('Simulação, regras de anomalia, alertas e transparência (CT04–CT08
 
     // Gera lote pela UI e confere origem SIMULADO na tabela e na API
     cy.visit('/#/simulacao');
+    cy.contains('#conteudo h1', 'Simulação de consumo').should('be.visible');
     cy.get('[data-cy="cenario"]').select('normal');
     cy.get('[data-cy="gerar-leituras"]').click();
     cy.get('[data-cy="tabela-leituras"]').should('contain', 'SIMULADO');

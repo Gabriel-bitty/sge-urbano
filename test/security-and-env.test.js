@@ -101,26 +101,33 @@ describe('CT26 — Indisponibilidade do reset/seed no ambiente normal (RNF20)', 
     }
   });
 
-  test('RNF20: rota /api/test/reset NÃO é montada em ambiente normal e É montada apenas em NODE_ENV=test', () => {
+  test('RNF20: rota POST /api/test/reset responde 404 em ambiente normal e 200 apenas em NODE_ENV=test', async () => {
     const previousEnv = process.env.NODE_ENV;
     const secret = '12345678901234567890123456789012';
-    const hasTestRoute = (app) => app._router.stack.some(
-      (layer) => String(layer.regexp).includes('api\\/test')
-    );
 
-    const dbNormal = openDatabase(':memory:');
-    const dbTest = openDatabase(':memory:');
+    async function probeResetStatus(env) {
+      process.env.NODE_ENV = env;
+      const db = openDatabase(':memory:');
+      const server = createApp({ database: db, sessionSecret: secret }).listen(0);
+      await new Promise((resolve) => server.once('listening', resolve));
+      try {
+        const res = await fetch(`http://127.0.0.1:${server.address().port}/api/test/reset`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: '{}',
+        });
+        return res.status;
+      } finally {
+        await new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+        db.close();
+      }
+    }
+
     try {
-      process.env.NODE_ENV = 'development';
-      const appNormal = createApp({ database: dbNormal, sessionSecret: secret });
-      assert.equal(hasTestRoute(appNormal), false);
-
-      process.env.NODE_ENV = 'test';
-      const appTest = createApp({ database: dbTest, sessionSecret: secret });
-      assert.equal(hasTestRoute(appTest), true);
+      assert.equal(await probeResetStatus('development'), 404);
+      assert.equal(await probeResetStatus('production'), 404);
+      assert.equal(await probeResetStatus('test'), 200);
     } finally {
-      dbNormal.close();
-      dbTest.close();
       process.env.NODE_ENV = previousEnv;
     }
   });
