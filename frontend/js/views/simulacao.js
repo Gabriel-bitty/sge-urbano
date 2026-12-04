@@ -1,6 +1,6 @@
 // Geração de leituras simuladas em lote (RF05, CT04, CT24)
 import { api } from '../api.js';
-import { h, anomalyLabel, formatDateTime, formatKwh } from '../dom.js';
+import { h, anomalyLabel, equipmentLabel, formatDateTime, formatKwh } from '../dom.js';
 import { alertBox, dataTable, field, pageHeader, statusBadge, withBusy } from '../ui.js';
 
 const SCENARIOS = [
@@ -9,7 +9,8 @@ const SCENARIOS = [
   { value: 'falha', label: 'Falha (consumo zero)' },
 ];
 
-export function simulacaoView(container) {
+export async function simulacaoView(container) {
+  const equipments = await api.get('/equipments');
   const resultArea = h('div');
 
   const scenario = h('select', { dataset: { cy: 'cenario' } },
@@ -49,7 +50,7 @@ export function simulacaoView(container) {
         rows: batch.readings,
         emptyMessage: 'Nenhum equipamento ativo para gerar leituras.',
         columns: [
-          { label: 'Equipamento', render: (r) => `#${r.equipmentId}` },
+          { label: 'Equipamento', render: (r) => equipmentLabel(equipments, r.equipmentId) },
           { label: 'Medido', render: (r) => formatKwh(r.measuredConsumptionKwh) },
           { label: 'Esperado', render: (r) => formatKwh(r.expectedConsumptionKwh) },
           { label: 'Anomalia', render: (r) => (r.isAnomaly ? anomalyLabel(r.anomalyType) : 'Não') },
