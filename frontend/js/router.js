@@ -106,19 +106,22 @@ export async function render() {
   }
 
   document.title = `${title} · SGE-Urbano`;
-  container.replaceChildren();
+  // Cada tela recebe um nó próprio: se o usuário sair antes de a API responder,
+  // a tela atrasada escreve num nó já descartado, e não na tela atual.
+  const stage = h('div', { class: 'stage' });
+  container.replaceChildren(stage);
   listeners.forEach((listener) => listener(path));
 
   try {
-    await view(container, { params: match?.params ?? {}, query });
+    await view(stage, { params: match?.params ?? {}, query });
   } catch (error) {
     if (renderId === renderCount && error?.code !== 'AUTHENTICATION_REQUIRED') {
-      container.append(alertBox(error.message || 'Erro ao carregar a tela.', 'error'));
+      stage.append(alertBox(error.message || 'Erro ao carregar a tela.', 'error'));
     }
   }
 
   if (renderId === renderCount) {
-    container.querySelector('h1')?.focus({ preventScroll: true });
+    stage.querySelector('h1')?.focus({ preventScroll: true });
   }
 }
 
