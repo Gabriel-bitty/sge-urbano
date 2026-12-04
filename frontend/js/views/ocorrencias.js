@@ -106,11 +106,11 @@ export async function registrarOcorrenciaView(container) {
     }
   });
 
-  container.append(
+  container.append(h('div', { class: 'photo-page photo-registrar' },
     pageHeader('Registrar ocorrência', 'Informe um problema na iluminação ou no consumo de energia de equipamentos públicos. Não é necessário login.'),
     result,
     form
-  );
+  ));
 }
 
 export function consultarOcorrenciaView(container, { query }) {
@@ -160,11 +160,11 @@ export function consultarOcorrenciaView(container, { query }) {
     search();
   });
 
-  container.append(
+  container.append(h('div', { class: 'photo-page photo-consultar' },
     pageHeader('Consultar ocorrência', 'Acompanhe a situação da sua ocorrência pelo número do protocolo.'),
     form,
     result
-  );
+  ));
 
   if (protocolInput.value) {
     search();

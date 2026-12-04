@@ -6,7 +6,7 @@ export function homeView(container) {
   const user = getUser();
 
   container.append(
-    h('section', { class: 'hero' },
+    h('section', { class: 'hero photo-page photo-home' },
       h('h1', { tabindex: '-1' }, 'SGE-Urbano'),
       h('p', { class: 'hero-lead' },
         'Sistema de Gestão Energética Urbana: acompanhamento do consumo de ',
