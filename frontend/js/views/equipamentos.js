@@ -53,16 +53,18 @@ export async function equipamentosView(container) {
     field({ label: 'Estado', name: 'filtroStatus', control: filterStatus })
   );
 
+  // Liberado só depois que as regiões carregam; antes disso o formulário abriria sem nenhuma.
+  const newButton = h('button', {
+    type: 'button',
+    class: 'button',
+    disabled: true,
+    dataset: { cy: 'novo-equipamento' },
+    onClick: () => openForm(null),
+  }, 'Novo equipamento');
+
   container.append(
     pageHeader('Equipamentos', 'Postes e prédios municipais monitorados. O consumo esperado é informado em kWh.'),
-    h('div', { class: 'toolbar' },
-      h('button', {
-        type: 'button',
-        class: 'button',
-        dataset: { cy: 'novo-equipamento' },
-        onClick: () => openForm(null),
-      }, 'Novo equipamento')
-    ),
+    h('div', { class: 'toolbar' }, newButton),
     formArea,
     filters,
     listArea
@@ -73,11 +75,12 @@ export async function equipamentosView(container) {
     const selected = filterRegion.value;
     filterRegion.replaceChildren(
       h('option', { value: '' }, 'Todas as regiões'),
-      regions.map((region) => h('option', {
+      ...regions.map((region) => h('option', {
         value: region.id,
         selected: String(region.id) === selected,
       }, region.name))
     );
+    newButton.disabled = false;
     renderList();
   }
 
